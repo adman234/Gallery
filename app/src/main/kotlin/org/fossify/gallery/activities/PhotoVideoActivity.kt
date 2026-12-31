@@ -51,7 +51,7 @@ import org.fossify.gallery.extensions.hideSystemUI
 import org.fossify.gallery.extensions.openEditor
 import org.fossify.gallery.extensions.openPath
 import org.fossify.gallery.extensions.setAs
-import org.fossify.gallery.extensions.sharePath
+import org.fossify.gallery.extensions.shareMediumPath
 import org.fossify.gallery.extensions.showFileOnMap
 import org.fossify.gallery.extensions.showSystemUI
 import org.fossify.gallery.fragments.PhotoFragment
@@ -152,7 +152,7 @@ open class PhotoVideoActivity : BaseViewerActivity(), ViewPagerFragment.Fragment
             when (menuItem.itemId) {
                 R.id.menu_set_as -> setAs(mUri!!.toString())
                 R.id.menu_open_with -> openPath(mUri!!.toString(), true)
-                R.id.menu_share -> sharePath(mUri!!.toString())
+                R.id.menu_share -> shareMediumPath(mUri!!.toString())
                 R.id.menu_edit -> openEditor(mUri!!.toString())
                 R.id.menu_properties -> showProperties()
                 R.id.menu_show_on_map -> showFileOnMap(mUri!!.toString())
@@ -395,7 +395,7 @@ open class PhotoVideoActivity : BaseViewerActivity(), ViewPagerFragment.Fragment
         binding.bottomActions.bottomShare.beVisibleIf(visibleBottomActions and BOTTOM_ACTION_SHARE != 0)
         binding.bottomActions.bottomShare.setOnClickListener {
             if (mUri != null && binding.bottomActions.root.alpha == 1f) {
-                sharePath(mUri!!.toString())
+                shareMediumPath(mUri!!.toString())
             }
         }
 

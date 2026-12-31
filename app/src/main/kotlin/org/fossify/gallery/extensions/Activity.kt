@@ -22,6 +22,7 @@ import android.provider.MediaStore.Files
 import android.provider.MediaStore.Images
 import android.provider.Settings
 import android.util.DisplayMetrics
+import android.widget.Toast
 import androidx.annotation.RequiresApi
 import androidx.appcompat.app.AppCompatActivity
 import androidx.exifinterface.media.ExifInterface
@@ -50,6 +51,7 @@ import org.fossify.gallery.dialogs.PickDirectoryDialog
 import org.fossify.gallery.dialogs.ResizeMultipleImagesDialog
 import org.fossify.gallery.dialogs.ResizeWithPathDialog
 import org.fossify.gallery.helpers.DIRECTORY
+import org.fossify.gallery.helpers.MetadataStripper
 import org.fossify.gallery.helpers.RECYCLE_BIN
 import org.fossify.gallery.helpers.TEMP_FOLDER_NAME
 import org.fossify.gallery.models.DateTaken
@@ -67,25 +69,37 @@ fun Activity.sharePaths(paths: ArrayList<String>) {
 }
 
 fun Activity.shareMediumPath(path: String) {
-    val finalPath = if (config.stripMetadataOnShare && org.fossify.gallery.helpers.MetadataStripper.isSupported(path)) {
-        org.fossify.gallery.helpers.MetadataStripper.stripToCacheCopy(this, path) ?: path
-    } else {
-        path
-    }
-    sharePath(finalPath)
+    withoutMetadataIfWanted(arrayListOf(path)) { sharePath(it.first()) }
 }
 
 fun Activity.shareMediaPaths(paths: ArrayList<String>) {
-    val finalPaths = if (config.stripMetadataOnShare) {
-        ArrayList(paths.map { sourcePath ->
-            if (org.fossify.gallery.helpers.MetadataStripper.isSupported(sourcePath)) {
-                org.fossify.gallery.helpers.MetadataStripper.stripToCacheCopy(this, sourcePath) ?: sourcePath
-            } else sourcePath
-        })
-    } else {
-        paths
+    withoutMetadataIfWanted(paths) { sharePaths(it) }
+}
+
+// with "strip metadata when sharing" on, a photo that cannot be stripped must not go out with its location
+private fun Activity.withoutMetadataIfWanted(paths: ArrayList<String>, share: (paths: ArrayList<String>) -> Unit) {
+    if (!config.stripMetadataOnShare) {
+        share(paths)
+        return
     }
-    sharePaths(finalPaths)
+
+    ensureBackgroundThread {
+        val cleanPaths = ArrayList<String>()
+        for (path in paths) {
+            val cleanPath = if (MetadataStripper.isSupported(this, path)) MetadataStripper.stripToCacheCopy(this, path) else path
+            if (cleanPath == null) {
+                toast(R.string.strip_metadata_failed, Toast.LENGTH_LONG)
+                return@ensureBackgroundThread
+            }
+            cleanPaths.add(cleanPath)
+        }
+
+        runOnUiThread {
+            if (!isDestroyed && !isFinishing) {
+                share(cleanPaths)
+            }
+        }
+    }
 }
 
 fun Activity.setAs(path: String) {

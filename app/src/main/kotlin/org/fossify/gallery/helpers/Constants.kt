@@ -9,6 +9,7 @@ const val VIEW_TYPE_PREFIX = "view_type_folder_"
 const val SHOW_HIDDEN_MEDIA = "show_hidden_media"
 const val STRIP_METADATA_ON_SHARE = "strip_metadata_on_share"
 const val USE_SYSTEM_TRASH = "use_system_trash"
+const val SYSTEM_TRASH_PREFIX = ".trashed-" // Android renames files in its trash to .trashed-<time>-<name>
 const val SHOW_RECENT_FOLDER = "show_recent_folder"
 const val SHOW_RECENT = "show_recent"
 const val RECENT = "recent"

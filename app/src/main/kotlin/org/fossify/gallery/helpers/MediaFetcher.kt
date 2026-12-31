@@ -356,7 +356,7 @@ class MediaFetcher(val context: Context) {
                 continue
 
             val filename = file.name
-            if (!showHidden && filename.startsWith('.'))
+            if ((!showHidden && filename.startsWith('.')) || filename.startsWith(SYSTEM_TRASH_PREFIX))
                 continue
 
             var size = 0L
@@ -492,7 +492,7 @@ class MediaFetcher(val context: Context) {
                 if (isSvg && filterMedia and TYPE_SVGS == 0)
                     return@queryCursor
 
-                if (!showHidden && filename.startsWith('.'))
+                if ((!showHidden && filename.startsWith('.')) || filename.startsWith(SYSTEM_TRASH_PREFIX))
                     return@queryCursor
 
                 val size = cursor.getLongValue(Images.Media.SIZE)
@@ -578,7 +578,7 @@ class MediaFetcher(val context: Context) {
             if (isSvg && filterMedia and TYPE_SVGS == 0)
                 continue
 
-            if (!showHidden && filename.startsWith('.'))
+            if ((!showHidden && filename.startsWith('.')) || filename.startsWith(SYSTEM_TRASH_PREFIX))
                 continue
 
             val size = file.length()

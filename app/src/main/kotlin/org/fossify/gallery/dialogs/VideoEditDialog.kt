@@ -332,11 +332,16 @@ class VideoEditDialog(val activity: BaseSimpleActivity, val path: String, val ca
         activity.rescanPaths(arrayListOf(destination.absolutePath)) {
             activity.runOnUiThread {
                 activity.toast(org.fossify.commons.R.string.file_saved)
-                callback(destination.absolutePath)
+                if (!activity.isDestroyed) {
+                    callback(destination.absolutePath)
+                }
             }
         }
 
-        dialog?.dismiss()
+        // the screen can be gone by now, for example after the phone was turned
+        if (!activity.isDestroyed) {
+            dialog?.dismiss()
+        }
     }
 
     private fun exportFailed(exception: Exception) {
